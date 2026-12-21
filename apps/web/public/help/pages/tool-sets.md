@@ -11,13 +11,13 @@ Click **+ New Tool Set** at the top of the Tool Library, type a name, and press 
 
 ## Tool set options
 
-Click the **⋯** (Tool set options) button at the right of a set's heading:
+Click the gear (Tool set options) button at the right of a set's heading, or right-click the heading:
 
 ![Tool set options](img/tool-set-menu.png)
 
 | Option | Does |
 |---|---|
-| **Icon View / Detail View** | Tools as a grid of pictures, or a list with names. |
+| **Icon View / Detail View** | Tools as small pictures packed in rows, or a list with names. In Icon View each picture is the tool's own look (colour, line style, fill, text, line endings, or its stamp or picture) with a badge for the kind of tool; point at it to see its name. |
 | **Add Selected Markup** | Saves the selected markup into this set. |
 | **Rename…** | Renames the set. |
 | **Scale Tools to Page Scale** | Tools keep their real-world size: copies grow or shrink with each page's scale. |

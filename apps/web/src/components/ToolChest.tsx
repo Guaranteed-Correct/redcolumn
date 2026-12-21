@@ -2,11 +2,12 @@ import { msg, msgParts } from '@nb/i18n';
 import { markupName } from '../i18n/names';
 import { keyed } from '../i18n/keyed';
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { boundsOf, drawMarkup, isTextType, onImageLoad, writeBhx, writeBlx, type Dropped, type Markup, type MarkupType, type Point } from '@nb/markup';
+import { boundsOf, drawMarkup, isTextType, onImageLoad, writeBhx, writeBlx, type Dropped, type Markup } from '@nb/markup';
 import { toolLabel, type Tool } from '../markup/MarkupTools';
 import { importRevuFiles, isRevuLibraryFile, REVU_LIBRARY_ACCEPT } from '../toolchest/revuLibraries';
 import { revuToolSetFile, toolSetFile } from '../toolchest/toolSets';
 import { toolComment, toolMarkupLabel } from '../toolchest/toolColumns';
+import { previewStyle, samplePoints, toolBadge, toolPreviewText, type ToolBadge } from '../toolchest/toolPreview';
 import { RECENT_TOOLS_ID, renameToolItem, updateWorkspace, useWorkspace, type ToolChestItem, type ToolSet } from '../workspace/profiles';
 import { ContextMenu, type ContextMenuState, type MenuEntry } from './ContextMenu';
 import { useSettings } from '../settings/settings';
@@ -49,73 +50,99 @@ function drawTemplate(ctx: CanvasRenderingContext2D, template: readonly Markup[]
   ctx.restore();
 }
 
-/** Sample geometry that shows a tool's look in a 40×40 box. */
-function samplePoints(type: MarkupType): Point[] {
-  switch (type) {
-    case 'line':
-    case 'arrow':
+/** The badge in a preview's corner: a 13×13 tile with a glyph for the kind of tool, in the 40×40 box. */
+function drawBadge(ctx: CanvasRenderingContext2D, badge: ToolBadge) {
+  ctx.save();
+  ctx.translate(26.5, 26.5);
+  const measure = badge === 'length' || badge === 'area' || badge === 'volume' || badge === 'count' || badge === 'angle';
+  ctx.fillStyle = measure ? '#0f766e' : '#3f4652';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, 13, 13, 2.5);
+  ctx.fill();
+  ctx.beginPath();
+  switch (badge) {
     case 'length':
-      return [
-        [6, 34],
-        [34, 6],
-      ];
-    case 'pen':
-      return Array.from({ length: 15 }, (_, i) => [5 + i * 2.1, 20 + Math.sin(i / 2) * 9] as Point);
-    case 'highlighter':
-      return [
-        [4, 20],
-        [36, 20],
-      ];
-    case 'polylength':
-    case 'polyline':
-      return [
-        [5, 32],
-        [16, 10],
-        [26, 28],
-        [35, 8],
-      ];
+      ctx.moveTo(2.5, 6.5);
+      ctx.lineTo(10.5, 6.5);
+      ctx.moveTo(2.5, 4);
+      ctx.lineTo(2.5, 9);
+      ctx.moveTo(10.5, 4);
+      ctx.lineTo(10.5, 9);
+      break;
     case 'area':
-    case 'perimeter':
-    case 'polygon':
-      return [
-        [6, 30],
-        [12, 7],
-        [34, 10],
-        [30, 34],
-      ];
+      ctx.rect(3, 3, 7, 7);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.fillRect(3, 3, 7, 7);
+      break;
+    case 'volume':
+      ctx.rect(2.5, 4.5, 6, 6);
+      ctx.moveTo(2.5, 4.5);
+      ctx.lineTo(4.5, 2.5);
+      ctx.lineTo(10.5, 2.5);
+      ctx.lineTo(10.5, 8.5);
+      ctx.lineTo(8.5, 10.5);
+      ctx.moveTo(8.5, 4.5);
+      ctx.lineTo(10.5, 2.5);
+      break;
     case 'count':
-      return [
-        [11, 12],
-        [28, 16],
-        [17, 30],
-      ];
-    case 'arc':
-      return [
-        [5, 30],
-        [20, 10],
-        [35, 30],
-      ];
-    case 'note':
-      return [
-        [8, 8],
-        [32, 32],
-      ];
+      ctx.fillStyle = '#fff';
+      ctx.arc(6.5, 6.5, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      break;
     case 'angle':
-      return [
-        [34, 30],
-        [6, 30],
-        [26, 6],
-      ];
+      ctx.moveTo(10.5, 3);
+      ctx.lineTo(2.5, 10.5);
+      ctx.lineTo(10.5, 10.5);
+      ctx.moveTo(6.5, 6.8);
+      ctx.arc(2.5, 10.5, 5, -Math.PI / 4, 0);
+      break;
+    case 'text':
+      ctx.moveTo(3, 3.5);
+      ctx.lineTo(10, 3.5);
+      ctx.moveTo(6.5, 3.5);
+      ctx.lineTo(6.5, 10.5);
+      break;
+    case 'cloud':
+      ctx.arc(4, 7.5, 2, Math.PI, 0);
+      ctx.arc(6.5, 6, 2.2, Math.PI, 0);
+      ctx.arc(9, 7.5, 2, Math.PI, 0);
+      ctx.lineTo(2, 7.5);
+      break;
+    case 'line':
+      ctx.moveTo(3, 10);
+      ctx.lineTo(10, 3);
+      break;
+    case 'ink':
+      ctx.moveTo(2.5, 8);
+      ctx.bezierCurveTo(4.5, 3, 6, 11, 8, 6);
+      ctx.lineTo(10.5, 4);
+      break;
+    case 'picture':
+      ctx.rect(2.5, 3, 8, 7);
+      ctx.moveTo(3, 9.5);
+      ctx.lineTo(5.5, 6.5);
+      ctx.lineTo(7, 8);
+      ctx.lineTo(8.5, 6.5);
+      ctx.lineTo(10.5, 9.5);
+      break;
     default:
-      return [
-        [5, 9],
-        [35, 31],
-      ];
+      ctx.rect(3, 3.5, 7, 6);
   }
+  ctx.stroke();
+  ctx.restore();
 }
 
-/** A tool's look drawn small, from its saved style. */
-export function ToolPreview({ item, size = 40 }: { item: Pick<ToolChestItem, 'type' | 'style' | 'image' | 'markups'>; size?: number }) {
+/**
+ * A tool's look drawn small from its stored markup properties: its colour, line style, fill, text,
+ * cloud, line endings and callout, or its saved markup (a stamp or picture keeps its image).
+ * `badge` adds the kind of tool in the corner, as the Tool Chest's icon view shows it.
+ */
+export function ToolPreview({ item, size = 40, badge = false }: { item: Pick<ToolChestItem, 'type' | 'style' | 'image' | 'markups' | 'comment' | 'tool'>; size?: number; badge?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -129,33 +156,29 @@ export function ToolPreview({ item, size = 40 }: { item: Pick<ToolChestItem, 'ty
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const k = (size / 40) * dpr;
       ctx.setTransform(k, 0, 0, k, 0, 0);
+      const finish = () => {
+        if (badge) drawBadge(ctx, toolBadge(item));
+      };
       if (item.markups?.length && item.type !== 'signature' && item.type !== 'count') {
         drawTemplate(ctx, item.markups);
+        finish();
         return;
       }
       const customCount = item.type === 'count' && !!item.style.countSymbol;
-      const style = {
-        ...item.style,
-        // Thick lines and big markers are scaled down so the preview still reads.
-        width: Math.min(item.style.width, item.type === 'highlighter' ? 10 : 3),
-        arcRadius: customCount ? 13 : item.type === 'count' ? 4.5 : item.type === 'cloud' ? 4 : 3,
-        fontSize: isTextType(item.type) ? 11 : item.style.fontSize,
-        showLabel: false,
-        leader: undefined,
-        labelOffset: undefined,
-        labelRotation: undefined,
-      };
+      const text = toolPreviewText(item);
+      const style = previewStyle(item, text);
+      const points = samplePoints(item.type, customCount);
       const m: Markup = {
         id: 'preview',
         type: item.type,
         pageIndex: 0,
-        points: customCount ? [[20, 20]] : samplePoints(item.type),
+        points,
         style,
         status: 'none',
         author: '',
         createdAt: 0,
         modifiedAt: 0,
-        ...(isTextType(item.type) ? { text: 'Aa' } : {}),
+        ...(isTextType(item.type) ? { text: text ?? 'Aa' } : {}),
         ...(item.image ? { image: item.image } : {}),
       };
       if (item.type === 'signature' && item.image) {
@@ -165,16 +188,18 @@ export function ToolPreview({ item, size = 40 }: { item: Pick<ToolChestItem, 'ty
           const w = aspect >= 1 ? 36 : 36 * aspect;
           const h = w / aspect;
           ctx.drawImage(img, 20 - w / 2, 20 - h / 2, w, h);
+          finish();
         };
         img.src = item.image;
         return;
       }
       drawMarkup(ctx, m, 4);
+      finish();
     };
     draw();
     // Pictures load after the first paint; redraw the preview once they are decoded.
     return onImageLoad(draw);
-  }, [item, size]);
+  }, [item, size, badge]);
   return <canvas ref={ref} className="tool-preview" style={{ width: size, height: size }} aria-hidden="true" />;
 }
 
@@ -446,8 +471,14 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
                     <span className="toolset-name">{set.name}</span>
                     <span className="count">{set.items.length}</span>
                   </button>
-                  <button className="toolset-menu" title={msg('Tool set options')} onClick={(e) => setMenuFor(e, set, index)}>
-                    ▾
+                  <button className="toolset-menu" title={msg('Tool set options')} aria-label={msg('Tool set options')} onClick={(e) => setMenuFor(e, set, index)}>
+                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        fillRule="evenodd"
+                        d="M6.9 1h2.2l.4 1.9 1.2.5 1.6-1.1 1.6 1.6-1.1 1.6.5 1.2 1.9.4v2.2l-1.9.4-.5 1.2 1.1 1.6-1.6 1.6-1.6-1.1-1.2.5-.4 1.9H6.9l-.4-1.9-1.2-.5-1.6 1.1-1.6-1.6 1.1-1.6-.5-1.2L1 9.1V6.9l1.9-.4.5-1.2-1.1-1.6 1.6-1.6 1.6 1.1 1.2-.5zM8 5.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8z"
+                      />
+                    </svg>
                   </button>
                 </>
               )}
@@ -471,6 +502,7 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
                     <button
                       key={item.id}
                       className={`tool-item${active ? ' active' : ''}`}
+                      aria-label={item.label}
                       disabled={!enabled}
                       title={
                         msg('{name} ({tool})', { name: item.subject && item.subject !== item.label ? `${item.label} — ${item.subject}` : item.label, tool: item.tool ? toolLabel(item.tool) : markupName(item.type) }) +
@@ -497,15 +529,18 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
                       onClick={() => onUse(item)}
                       onContextMenu={(e) => itemMenu(e, set, item)}
                     >
-                      <ToolPreview item={item} size={set.view === 'detail' ? 28 : 40} />
                       {set.view === 'detail' ? (
-                        <span className="tool-text">
-                          <span className="tool-label">{item.subject || item.label}</span>
-                          <span className="tool-label">{toolComment(item)}</span>
-                          <span className="tool-label">{toolMarkupLabel(item)}</span>
-                        </span>
+                        <>
+                          <ToolPreview item={item} size={28} />
+                          <span className="tool-text">
+                            <span className="tool-label">{item.subject || item.label}</span>
+                            <span className="tool-label">{toolComment(item)}</span>
+                            <span className="tool-label">{toolMarkupLabel(item)}</span>
+                          </span>
+                        </>
                       ) : (
-                        <span className="tool-caption">{item.label}</span>
+                        // Icon view: a small preview packed in rows, as Revu's Tool Chest; the name is on hover.
+                        <ToolPreview item={item} size={30} badge />
                       )}
                     </button>
                   );
