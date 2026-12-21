@@ -1862,7 +1862,7 @@ msgstr "Mettre à l’échelle d’après une longueur…"
 msgid "Script applied: {count, plural, one {# markup} other {# markups}} changed. Undo takes it back."
 msgstr "Script appliqué : {count, plural, one {# marquage modifié} other {# marquages modifiés}}. Annuler le rétablit."
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/LibraryDialog.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/SearchPanel.tsx apps/web/src/model3d/Issues.tsx
+#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/LibraryDialog.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/SearchPanel.tsx apps/web/src/components/ToolChest.tsx apps/web/src/model3d/Issues.tsx
 msgid "Search"
 msgstr "Rechercher"
 
@@ -2014,7 +2014,7 @@ msgstr "Signé par {name}{value}. La version précédant la signature est conser
 msgid "Signing failed: {value}"
 msgstr "La signature a échoué : {value}"
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/PageNav.tsx apps/web/src/components/PreferencesDialog.tsx
+#: apps/web/src/App.tsx apps/web/src/commands/layoutCommands.ts apps/web/src/components/PageNav.tsx apps/web/src/components/PreferencesDialog.tsx
 msgid "Single Page"
 msgstr "Page unique"
 
@@ -2314,9 +2314,9 @@ msgstr "Horodatages et vérifications de révocation"
 msgid "Time stamps and revocation checks need the desktop app"
 msgstr "Les horodatages et les vérifications de révocation nécessitent l’application de bureau"
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/MenuBar.tsx apps/web/src/components/PreferencesDialog.tsx apps/web/src/components/ProfilesDialog.tsx
-msgid "Tool Library"
-msgstr "Bibliothèque d’outils"
+#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/MenuBar.tsx apps/web/src/components/ProfilesDialog.tsx
+msgid "Tool Chest"
+msgstr ""
 
 #: apps/web/src/App.tsx
 msgid "Unflag"
@@ -3183,14 +3183,6 @@ msgstr "Comparer les documents…"
 msgid "Connect Shapes"
 msgstr "Connecter les formes"
 
-#: apps/web/src/commands/appCommands.ts apps/web/src/components/PageNav.tsx
-msgid "Continuous Pages"
-msgstr "Pages en continu"
-
-#: apps/web/src/commands/appCommands.ts apps/web/src/components/PageNav.tsx apps/web/src/components/Ribbon.tsx
-msgid "Continuous Side-by-Side"
-msgstr "Côte à côte en continu"
-
 #: apps/web/src/commands/appCommands.ts
 msgid "Convert Drawing Again… (Experimental)"
 msgstr "Reconvertir le dessin… (expérimental)"
@@ -3692,10 +3684,6 @@ msgstr "Configurer la norme de dessin…"
 msgid "Share / Email…"
 msgstr "Partager / envoyer par e-mail…"
 
-#: apps/web/src/commands/appCommands.ts apps/web/src/components/PageNav.tsx apps/web/src/components/PreferencesDialog.tsx
-msgid "Show Cover Page in Side-by-Side"
-msgstr "Afficher la page de couverture en côte à côte"
-
 #: apps/web/src/commands/appCommands.ts apps/web/src/components/PreferencesDialog.tsx
 msgid "Show Grid"
 msgstr "Afficher la grille"
@@ -3707,10 +3695,6 @@ msgstr "Afficher les marquages masqués"
 #: apps/web/src/commands/appCommands.ts
 msgid "Show Links"
 msgstr "Afficher les liens"
-
-#: apps/web/src/commands/appCommands.ts apps/web/src/components/PageNav.tsx
-msgid "Side-by-Side"
-msgstr "Côte à côte"
 
 #: apps/web/src/commands/appCommands.ts
 msgid "Sign with Digital ID…"
@@ -3859,6 +3843,22 @@ msgstr "Communauté redcolumn"
 #: apps/web/src/commands/appCommands.ts
 msgid "redcolumn Home Page"
 msgstr ""
+
+#: apps/web/src/commands/layoutCommands.ts apps/web/src/components/PageNav.tsx
+msgid "Continuous Pages"
+msgstr "Pages en continu"
+
+#: apps/web/src/commands/layoutCommands.ts apps/web/src/components/PageNav.tsx apps/web/src/components/Ribbon.tsx
+msgid "Continuous Side-by-Side"
+msgstr "Côte à côte en continu"
+
+#: apps/web/src/commands/layoutCommands.ts apps/web/src/components/PageNav.tsx apps/web/src/components/PreferencesDialog.tsx
+msgid "Show Cover Page in Side-by-Side"
+msgstr "Afficher la page de couverture en côte à côte"
+
+#: apps/web/src/commands/layoutCommands.ts apps/web/src/components/PageNav.tsx
+msgid "Side-by-Side"
+msgstr "Côte à côte"
 
 #. words people may type to find New PDF, separated by spaces (not shown).
 #: apps/web/src/commands/searchKeywords.ts
@@ -12280,6 +12280,10 @@ msgid "Continuous Side by Side"
 msgstr "Côte à côte en continu"
 
 #: apps/web/src/components/PreferencesDialog.tsx
+msgid "Controls that do not fit on the toolbar fold into a More button instead of wrapping onto a second row, so selecting a markup never moves the page down. The ribbon's tabs also narrow before their names are cut."
+msgstr ""
+
+#: apps/web/src/components/PreferencesDialog.tsx
 msgid "Copy Highlighted Text into Markup Comment"
 msgstr "Copier le texte surligné dans le commentaire du marquage"
 
@@ -12574,6 +12578,10 @@ msgstr "Conserver les instantanés en vectoriel"
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "Keep the Tool Active after Placing"
 msgstr "Garder l’outil actif après le placement"
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "Keep the Toolbar on One Row"
+msgstr ""
 
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "LZW"
@@ -13282,6 +13290,10 @@ msgstr "Ce navigateur"
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "This is not a RedColumn preferences file."
 msgstr "Ce n’est pas un fichier de préférences RedColumn."
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "Tool Library"
+msgstr "Bibliothèque d’outils"
 
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "Touching a circle or arc from the point being drawn from"
@@ -20452,6 +20464,10 @@ msgstr "Enregistrer dans le jeu d’outils"
 #: apps/web/src/components/ToolChest.tsx
 msgid "Scale Tools to Page Scale"
 msgstr "Adapter les outils à l’échelle de la page"
+
+#: apps/web/src/components/ToolChest.tsx
+msgid "Search tools"
+msgstr ""
 
 #: apps/web/src/components/ToolChest.tsx
 msgid "Show \"{name}\""

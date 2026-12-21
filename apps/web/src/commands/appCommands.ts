@@ -719,7 +719,7 @@ export function buildCommands(a: CommandActions, s: CommandState): Command[] {
     cmd('window.files', 'Window', msg('File Access'), () => a.focusPanel('files'), true, sidePanelOpen('files')),
     cmd('window.pages', 'Window', msg('Thumbnails'), () => a.focusPanel('pages'), true, sidePanelOpen('pages')),
     cmd('window.bookmarks', 'Window', msg('Bookmarks'), () => a.focusPanel('bookmarks'), true, sidePanelOpen('bookmarks')),
-    cmd('window.toolchest', 'Window', msg('Tool Library'), () => a.focusPanel('toolchest'), true, sidePanelOpen('toolchest')),
+    cmd('window.toolchest', 'Window', msg('Tool Chest'), () => a.focusPanel('toolchest'), true, sidePanelOpen('toolchest')),
     cmd('window.properties', 'Window', msg('Properties'), () => a.focusPanel('properties'), true, sidePanelOpen('properties')),
     cmd('window.modify', 'Window', msg('Modify'), () => a.focusPanel('modify'), true, sidePanelOpen('modify')),
     cmd('window.layers', 'Window', msg('Layers'), () => a.focusPanel('layers'), true, sidePanelOpen('layers')),

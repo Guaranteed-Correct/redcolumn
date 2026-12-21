@@ -13902,7 +13902,7 @@ const RAIL = lazy((): { id: LeftTab; title: string; icon: ReactNode; experimenta
   },
   {
     id: 'toolchest',
-    title: msg('Tool Library'),
+    title: msg('Tool Chest'),
     icon: (
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
         <path fill="currentColor" d="M2 6h12v8H2V6zm3-3h6l1 3H4l1-3z" />
