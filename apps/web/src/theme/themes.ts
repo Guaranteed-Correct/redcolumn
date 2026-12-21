@@ -17,6 +17,7 @@ export interface Theme {
 export const THEMES = [
   { id: 'navy', label: 'Navy', dark: true, color: '#15213a', symbolColor: '#e7ecf5' },
   { id: 'graphite', label: 'Graphite', dark: true, color: '#1c1c1f', symbolColor: '#e8e8ea' },
+  { id: 'revu', label: 'Revu (Bluebeam style)', dark: true, color: '#1b1b1b', symbolColor: '#f2f2f2' },
   { id: 'light', label: 'Light', dark: false, color: '#e8edf5', symbolColor: '#1b2536' },
 ] as const satisfies readonly Theme[];
 

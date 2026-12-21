@@ -1858,7 +1858,7 @@ msgstr "Mettre à l’échelle d’après une longueur…"
 msgid "Script applied: {count, plural, one {# markup} other {# markups}} changed. Undo takes it back."
 msgstr "Script appliqué : {count, plural, one {# marquage modifié} other {# marquages modifiés}}. Annuler le rétablit."
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/LibraryDialog.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/SearchPanel.tsx apps/web/src/model3d/Issues.tsx
+#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/LibraryDialog.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/SearchPanel.tsx apps/web/src/components/ToolChest.tsx apps/web/src/model3d/Issues.tsx
 msgid "Search"
 msgstr "Rechercher"
 
@@ -2061,6 +2061,14 @@ msgstr "Espaces"
 #: apps/web/src/App.tsx
 msgid "Split Cell"
 msgstr "Fractionner la cellule"
+
+#: apps/web/src/App.tsx
+msgid "Split Count by Selected"
+msgstr ""
+
+#: apps/web/src/App.tsx
+msgid "Split Count from Here"
+msgstr ""
 
 #: apps/web/src/App.tsx
 msgid "Split View"
@@ -2306,9 +2314,9 @@ msgstr "Horodatages et vérifications de révocation"
 msgid "Time stamps and revocation checks need the desktop app"
 msgstr "Les horodatages et les vérifications de révocation nécessitent l’application de bureau"
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/MenuBar.tsx apps/web/src/components/PreferencesDialog.tsx apps/web/src/components/ProfilesDialog.tsx
-msgid "Tool Library"
-msgstr "Bibliothèque d’outils"
+#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/MenuBar.tsx apps/web/src/components/ProfilesDialog.tsx
+msgid "Tool Chest"
+msgstr ""
 
 #: apps/web/src/App.tsx
 msgid "Unflag"
@@ -10586,6 +10594,14 @@ msgstr "Synchroniser avec Excel ⚠"
 msgid "Sync to Excel ✓"
 msgstr "Synchroniser avec Excel ✓"
 
+#: apps/web/src/components/MarkupList.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/Ribbon.tsx apps/web/src/components/TakeoffReview.tsx
+msgid "Takeoff"
+msgstr "Métré"
+
+#: apps/web/src/components/MarkupList.tsx
+msgid "Takeoff view: show the items of each measurement’s assembly, with their quantities, under it"
+msgstr ""
+
 #: apps/web/src/components/MarkupList.tsx apps/web/src/components/QuantitiesDialog.tsx apps/web/src/model3d/Review.tsx apps/web/src/takeoff/reports.ts
 msgid "Total"
 msgstr "Total"
@@ -10621,6 +10637,10 @@ msgstr "{label} — cliquez pour trier, faites glisser pour réordonner, clic dr
 #: apps/web/src/components/MarkupList.tsx
 msgid "{lead}{span}Reply"
 msgstr "{lead}{span}Répondre"
+
+#: apps/web/src/components/MarkupList.tsx
+msgid "{name}: {text} (set by hand)"
+msgstr ""
 
 #: apps/web/src/components/MarkupList.tsx
 msgid "— required —"
@@ -11155,10 +11175,6 @@ msgstr "Suggérer une fonctionnalité"
 #: apps/web/src/components/MenuBar.tsx
 msgid "Summary…"
 msgstr "Récapitulatif…"
-
-#: apps/web/src/components/MenuBar.tsx apps/web/src/components/Ribbon.tsx apps/web/src/components/TakeoffReview.tsx
-msgid "Takeoff"
-msgstr "Métré"
 
 #: apps/web/src/components/MenuBar.tsx apps/web/src/components/ToolBar.tsx
 msgid "Text & Notes"
@@ -12545,6 +12561,10 @@ msgid "Number Format"
 msgstr "Format des nombres"
 
 #: apps/web/src/components/PreferencesDialog.tsx
+msgid "Number the Items of a Count"
+msgstr ""
+
+#: apps/web/src/components/PreferencesDialog.tsx
 msgid "Object snap tracking follows every polar angle from acquired points, not only straight across and up and down"
 msgstr "Le suivi d’accrochage aux objets suit chaque angle polaire à partir des points acquis, et pas seulement à l’horizontale et à la verticale"
 
@@ -12558,6 +12578,14 @@ msgstr "Stockage hors ligne langues OCR appareil"
 
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "On a document on a server, a pasted markup brings its replies as new replies by you. Undo takes the pasted replies back with the markup. Off pastes the markup alone. Documents on this device always keep their replies."
+msgstr ""
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "On every count"
+msgstr ""
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "On the selected count only"
 msgstr ""
 
 #: apps/web/src/components/PreferencesDialog.tsx
@@ -13111,6 +13139,10 @@ msgstr "Ce navigateur"
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "This is not a RedColumn preferences file."
 msgstr "Ce n’est pas un fichier de préférences RedColumn."
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "Tool Library"
+msgstr "Bibliothèque d’outils"
 
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "Touching a circle or arc from the point being drawn from"
@@ -20253,6 +20285,10 @@ msgstr "Enregistrer dans le jeu d’outils"
 #: apps/web/src/components/ToolChest.tsx
 msgid "Scale Tools to Page Scale"
 msgstr "Adapter les outils à l’échelle de la page"
+
+#: apps/web/src/components/ToolChest.tsx
+msgid "Search tools"
+msgstr ""
 
 #: apps/web/src/components/ToolChest.tsx
 msgid "Show \"{name}\""

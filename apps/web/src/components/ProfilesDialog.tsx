@@ -16,7 +16,7 @@ type Tab = 'toolbar' | 'panels' | 'toolchest' | 'list' | 'columns';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'toolbar', get label() { return msg('Toolbar'); } },
   { id: 'panels', get label() { return msg('Panels'); } },
-  { id: 'toolchest', get label() { return msg('Tool Library'); } },
+  { id: 'toolchest', get label() { return msg('Tool Chest'); } },
   { id: 'list', get label() { return msg('Markup List'); } },
   { id: 'columns', get label() { return msg('Columns & Statuses'); } },
 ];

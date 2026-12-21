@@ -63,7 +63,7 @@ export const leftTitles = (): Record<LeftTab, string> => ({
   files: msg('File Access'),
   pages: msg('Thumbnails'),
   bookmarks: msg('Bookmarks'),
-  toolchest: msg('Tool Library'),
+  toolchest: msg('Tool Chest'),
   properties: msg('Properties'),
   modify: msg('Modify'),
   layers: msg('Layers'),
