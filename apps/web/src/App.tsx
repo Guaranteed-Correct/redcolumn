@@ -149,6 +149,7 @@ import { fileGroups } from './storage/fileGroups';
 import { CompareResultsPanel, type CompareResults, type CompareStop } from './components/CompareResultsPanel';
 import { JobsBar } from './components/JobsBar';
 import { ToolPreviewCard } from './components/ToolPreviewCard';
+import { railLabelsKey, readRailLabels } from './workspace/railLabels';
 import { HEAVY, isAbort, runJob, startJob, useJobRunning, useJobWaiting, type JobContext } from './jobs/jobs';
 import { VisualSearchPanel, type VisualSearchAction, type VisualSearchHit } from './components/VisualSearchPanel';
 import { isToolGroupLocked, lockToolGroup } from './components/toolbarDockStore';
@@ -1242,20 +1243,24 @@ export function App() {
     };
   }
   const [rightWidth, setRightWidth] = useState(() => savedLayout?.rightWidth ?? DEFAULT_LAYOUT.rightWidth);
-  // Each side's rail names its panels (Thumbnails, File Access...) until the user collapses it to icons.
-  const railLabelsKey = (side: DockSide) => (side === 'left' ? 'nb.railLabels' : 'nb.rightRailLabels');
+  // Each side's rail shows its panels' icons, or their names too (railLabels.ts); kept between launches.
   const [railLabels, setRailLabels] = useState<Record<DockSide, boolean>>(() => {
-    const read = (side: DockSide) => {
+    const get = (key: string) => {
       try {
-        // The right rail once shared the left's setting, so it starts from that until set on its own.
-        const saved = localStorage.getItem(railLabelsKey(side)) ?? localStorage.getItem(railLabelsKey('left'));
-        return saved !== '0';
+        return localStorage.getItem(key);
       } catch {
-        return true;
+        return null;
       }
     };
-    return { left: read('left'), right: read('right') };
+    return { left: readRailLabels('left', get), right: readRailLabels('right', get) };
   });
+  // The name of the icons-only rail button under the pointer or focus, shown beside it at once.
+  const [railTip, setRailTip] = useState<{ text: string; side: DockSide; x: number; y: number } | null>(null);
+  const showRailTip = (el: HTMLElement, text: string, side: DockSide) => {
+    const r = el.getBoundingClientRect();
+    // Fixed to the window beside the button, so the rail's own scrolling cannot clip it.
+    setRailTip({ text, side, y: r.top + r.height / 2, x: side === 'left' ? r.right + 6 : window.innerWidth - r.left + 6 });
+  };
   const toggleRailLabels = (side: DockSide) =>
     setRailLabels((labels) => {
       const on = labels[side];
@@ -10759,7 +10764,10 @@ export function App() {
         title={labelled ? msg('Collapse the panel names') : msg('Show the panel names')}
         aria-label={labelled ? msg('Collapse the panel names') : msg('Show the panel names')}
         aria-pressed={labelled}
-        onClick={() => toggleRailLabels(side)}
+        onClick={() => {
+          setRailTip(null);
+          toggleRailLabels(side);
+        }}
       >
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path fill="none" stroke="currentColor" strokeWidth="1.6" d={pointsLeft ?'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} />
@@ -10777,11 +10785,19 @@ export function App() {
             railDrag?.over === id ? (railDrag.after ? 'drop-after' : 'drop-before') : '',
             experimental ? 'experimental' : '',
           ].filter(Boolean).join(' ')}
-          title={experimental ? msg('{title} (Experimental)', { title }) : title}
+          title={labelled ? (experimental ? msg('{title} (Experimental)', { title }) : title) : undefined}
+          aria-label={experimental ? msg('{title} (Experimental)', { title }) : title}
+          onMouseEnter={labelled ? undefined : (e) => showRailTip(e.currentTarget, experimental ? msg('{title} (Experimental)', { title }) : title, side)}
+          onMouseLeave={labelled ? undefined : () => setRailTip(null)}
+          onFocus={labelled ? undefined : (e) => showRailTip(e.currentTarget, experimental ? msg('{title} (Experimental)', { title }) : title, side)}
+          onBlur={labelled ? undefined : () => setRailTip(null)}
           aria-pressed={open === id}
           data-panel={id}
           draggable
-          onDragStart={(e) => startPanelDrag(e, id)}
+          onDragStart={(e) => {
+            setRailTip(null);
+            startPanelDrag(e, id);
+          }}
           onDragOver={(e) => {
             if (!railDrag || railDrag.id === id) return;
             e.preventDefault();
@@ -10807,6 +10823,12 @@ export function App() {
         </button>
       ))}
       {!items.length && railDrag && <div className="rail-drop-hint">{msg('Dock here')}</div>}
+      {/* Icons only: the panel's name beside its icon on hover or focus, at once rather than after a browser tooltip's delay. */}
+      {railTip && !labelled && railTip.side === side && (
+        <div id="rail-tip" role="tooltip" className={`rail-tip ${side}`} style={side === 'left' ? { top: railTip.y, left: railTip.x } : { top: railTip.y, right: railTip.x }}>
+          {railTip.text}
+        </div>
+      )}
     </nav>
     );
   };

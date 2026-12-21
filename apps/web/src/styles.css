@@ -3354,6 +3354,22 @@ select[size] {
   outline-offset: -2px;
 }
 
+/* An icons-only rail's panel name, beside the button under the pointer or focus (placed in window coordinates). */
+.rail-tip {
+  position: fixed;
+  z-index: 1000;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-raised);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
 .rail-drop-hint {
   display: grid;
   flex: 1;

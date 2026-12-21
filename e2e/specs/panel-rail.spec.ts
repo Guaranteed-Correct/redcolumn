@@ -29,3 +29,32 @@ test('the labelled rail grows past its old fixed width for a longer name', async
   expect(width).toBeLessThanOrEqual(200.5);
   expect(await labels.first().evaluate((el) => el.scrollWidth > el.clientWidth + 0.5)).toBe(false);
 });
+
+test('collapsed to icons, each panel button names its panel on hover and stays collapsed after a reload', async ({ app }) => {
+  await app.page.setViewportSize({ width: 1440, height: 900 });
+  await app.open('plan.pdf');
+  const rail = app.page.locator('nav.rail.left');
+  await expect(rail).toHaveClass(/labelled/);
+  await rail.locator('.rail-toggle').click();
+  await expect(rail).not.toHaveClass(/labelled/);
+  await expect(rail.locator('.rail-label').first()).toBeHidden();
+
+  const thumbnails = rail.locator('button[data-panel="pages"]');
+  await expect(thumbnails).toHaveAttribute('aria-label', 'Thumbnails');
+  await thumbnails.hover();
+  await expect(app.page.getByRole('tooltip')).toHaveText('Thumbnails');
+  // Beside the icon, not over it.
+  const button = (await thumbnails.boundingBox())!;
+  const tip = (await app.page.getByRole('tooltip').boundingBox())!;
+  expect(tip.x).toBeGreaterThanOrEqual(button.x + button.width);
+  await app.page.mouse.move(800, 450);
+  await expect(app.page.getByRole('tooltip')).toHaveCount(0);
+
+  // Keyboard users get the same name on focus.
+  await rail.locator('button[data-panel="bookmarks"]').focus();
+  await expect(app.page.getByRole('tooltip')).toHaveText('Bookmarks');
+
+  await app.page.reload();
+  await expect(app.page.locator('nav.rail.left')).toBeVisible();
+  await expect(app.page.locator('nav.rail.left')).not.toHaveClass(/labelled/);
+});
