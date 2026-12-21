@@ -4,6 +4,8 @@
  * apps/desktop), a browser hands over the files of a folder the person picks.
  */
 
+import { revuVersionRank } from './revuToolSets';
+
 export type RevuKind = 'toolSet' | 'lineStyles' | 'hatches' | 'profile' | 'stamp' | 'bookmarks' | 'categories' | 'shortcuts';
 
 /**
@@ -114,6 +116,5 @@ export function splitPickedFolder<T extends { relativePath: string }>(files: rea
       groups.set(top, list);
     }
   }
-  const rank = (v: string) => (/^\d{2}$/.test(v) ? 10000 + Number(v) : /^\d+$/.test(v) ? Number(v) : -1);
-  return [...groups.entries()].map(([version, entries]) => ({ version, entries })).sort((a, b) => rank(b.version) - rank(a.version));
+  return [...groups.entries()].map(([version, entries]) => ({ version, entries })).sort((a, b) => revuVersionRank(b.version) - revuVersionRank(a.version));
 }

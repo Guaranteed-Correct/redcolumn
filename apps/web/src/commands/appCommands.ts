@@ -90,6 +90,8 @@ export interface CommandActions {
   preferences: () => void;
   manageProfiles: () => void;
   migrateRevu: () => void;
+  /** Revu's .btx tool sets found on this computer (or in a picked folder), imported in one step. */
+  importRevuToolSets: () => void;
   shortcuts: () => void;
   about: () => void;
   undo: () => void;
@@ -487,6 +489,7 @@ export function buildCommands(a: CommandActions, s: CommandState): Command[] {
     cmd('file.preferences', 'File', msg('Preferences…'), a.preferences),
     cmd('file.manageProfiles', 'File', msg('Manage Profiles…'), a.manageProfiles),
     cmd('file.migrateRevu', 'File', msg('Migrate from Revu…'), a.migrateRevu),
+    cmd('file.importRevuToolSets', 'File', msg('Import Revu Tool Sets…'), a.importRevuToolSets),
     cmd('file.shortcuts', 'File', msg('Keyboard Shortcuts…'), a.shortcuts),
     cmd('file.about', 'File', msg('About redcolumn'), a.about),
 

@@ -184,6 +184,7 @@ export const COVERAGE: Record<string, Coverage> = {
   'file.importXlsx': { spec: 'excel-round-trip' },
   'file.manageProfiles': 'todo',
   'file.migrateRevu': { spec: 'revu-migration' },
+  'file.importRevuToolSets': { spec: 'revu-migration' },
   'file.newFromTemplate': { spec: 'document-output' },
   'file.newPdf': { spec: 'document-output' },
   'file.open': { spec: 'app-commands' },
