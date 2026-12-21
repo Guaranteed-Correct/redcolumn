@@ -16,7 +16,7 @@
 
 /* Panel titles: Revu's bold, normal-case heading ("Tool Chest", "Markups List"). */
 :root[data-theme='revu'] .panel h2 {
-  padding: 9px 12px;
+  padding: 6px 10px;
   color: var(--text-strong);
   font-size: 15px;
   font-weight: 700;
@@ -39,9 +39,15 @@
   padding: 0 !important;
 }
 :root[data-theme='revu'] .toolchest-bar {
-  padding: 6px 8px;
+  gap: 4px;
+  padding: 2px 6px 4px;
   margin: 0;
   background: var(--panel);
+}
+:root[data-theme='revu'] .toolchest-bar .btn {
+  height: 22px;
+  padding: 0 6px;
+  font-size: 12px;
 }
 :root[data-theme='revu'] .toolset {
   margin: 0;
@@ -50,15 +56,15 @@
   border-bottom: 1px solid #1f1f1f;
 }
 :root[data-theme='revu'] .toolset-head {
-  min-height: 40px;
+  min-height: 30px;
   background: var(--panel);
   border-bottom: 0;
 }
 :root[data-theme='revu'] .toolset-toggle {
-  height: 40px;
-  padding: 0 10px;
-  gap: 10px;
-  font-size: 14px;
+  height: 30px;
+  padding: 0 8px;
+  gap: 8px;
+  font-size: 13px;
   font-weight: 400;
 }
 :root[data-theme='revu'] .toolset-toggle .caret {
@@ -69,25 +75,25 @@
   display: none;
 }
 :root[data-theme='revu'] .toolset-menu {
-  width: 36px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-inline-start: 0;
   color: var(--text);
-  font-size: 16px;
+  font-size: 14px;
 }
 :root[data-theme='revu'] .toolset-menu:hover {
   background: var(--surface-hover);
 }
 :root[data-theme='revu'] .toolset-items {
-  padding: 6px;
+  padding: 3px;
   background: #d6d6d6;
 }
 :root[data-theme='revu'] .toolset-items.icons {
-  grid-template-columns: repeat(auto-fill, 44px);
-  gap: 4px;
+  grid-template-columns: repeat(auto-fill, 30px);
+  gap: 1px;
 }
 :root[data-theme='revu'] .toolset-items.icons .tool-item {
-  padding: 2px;
+  padding: 1px;
   border-radius: 0;
   color: #1b1b1b;
 }
@@ -96,6 +102,11 @@
 }
 :root[data-theme='revu'] .toolset-items .tool-preview {
   background: transparent;
+}
+/* Revu packs small tool icons edge to edge so many fit on a row: 26px previews in 30px cells. */
+:root[data-theme='revu'] .toolset-items.icons .tool-preview {
+  width: 26px !important;
+  height: 26px !important;
 }
 :root[data-theme='revu'] .toolset-items .tool-item:hover:not(:disabled) {
   border-color: #2f7fd8;
@@ -117,15 +128,15 @@
 /* Tool Chest search: a wide box under the title with a blue outline, as in Revu. */
 :root[data-theme='revu'] .toolchest-search {
   display: block;
-  width: calc(100% - 16px);
-  height: 30px;
-  margin: 8px 8px 2px;
-  padding: 0 8px;
+  width: calc(100% - 12px);
+  height: 26px;
+  margin: 4px 6px 2px;
+  padding: 0 6px;
   border: 1px solid #3d7fd1;
   border-radius: 2px;
   background: #1f1f1f;
   color: var(--text);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 /* Fields: Revu's search boxes have a blue outline. */
