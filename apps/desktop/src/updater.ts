@@ -3,8 +3,8 @@ import { autoUpdater } from 'electron-updater';
 import { UpdateService, canSelfUpdate, updateChannel, type NativeUpdater } from './update-service';
 
 /** The repository whose releases carry the installer. */
-const RELEASES_API = 'https://api.github.com/repos/ColbyGallagher/redcolumn/releases/latest';
-const RELEASE_PAGE_PREFIX = 'https://github.com/ColbyGallagher/redcolumn/releases/';
+const RELEASES_API = 'https://api.github.com/repos/Guaranteed-Correct/redcolumn/releases/latest';
+const RELEASE_PAGE_PREFIX = 'https://github.com/Guaranteed-Correct/redcolumn/releases/';
 
 /**
  * Asks GitHub for the newest published release. Releases marked draft or pre-release are not

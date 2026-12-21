@@ -10,7 +10,7 @@
 # latest.yml; the workflow uploads, so electron-builder is always run with publish never.
 publish:
   provider: github
-  owner: ColbyGallagher
+  owner: Guaranteed-Correct
   repo: redcolumn
 appId: app.redcolumn.desktop
 productName: redcolumn

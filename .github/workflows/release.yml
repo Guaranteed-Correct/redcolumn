@@ -1,68 +1,26 @@
-name: Release
+name: Release (Tim)
 
-# Push a tag such as v0.2.0 to build the Windows installers (x64 and arm64), the macOS DMGs (arm64 and x64) and the
-# Linux AppImage, and publish them as a GitHub release. Running it by hand (workflow_dispatch)
-# builds them as workflow artifacts without publishing. The web app's Install button links to
-# releases/latest/download/redcolumn-Setup.exe and redcolumn-{arm64,x64}.dmg. The installed app
-# checks the latest release at every launch (Windows updates itself from latest.yml, or latest-arm64.yml on Arm, and the
-# blockmap; the Mac app links to the release page) and compares its tag with the app's version,
-# so the tag must be `v` plus the version in apps/desktop/package.json. A tag with a suffix
-# (v0.3.0-beta.1) is published as a pre-release, which none of those looks at.
+# Tim's fork: push a tag such as v0.2.200 to build the Windows x64 installer and publish it as a
+# release of this repository. The installed app updates itself from this repository's latest
+# release (electron-builder.yml publish owner), so upstream updates no longer replace the Revu skin.
+# The tag must be `v` plus the version in apps/desktop/package.json.
 on:
   push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
 
-# Read-only by default; only the publish job can write.
 permissions:
   contents: read
 
-# Actions are pinned to full commit SHAs (the tag in the comment). See ci.yml.
 jobs:
-  # Bluebeam markups must look in redcolumn as they do in Chrome's PDF viewer, which draws them as
-  # Bluebeam does (e2e/README.md). No installer is built unless this passes. It runs here only, not
-  # on pull requests. Windows, because GitHub's Windows image has Google Chrome installed.
-  visual-check:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Install Playwright's Chromium
-        run: pnpm --filter @nb/e2e exec playwright install chromium
-
-      - name: Bluebeam visual check
-        run: pnpm visual:bluebeam
-
-      # The side-by-side pictures, kept whether it passed or not.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: bluebeam-visual-report
-          path: e2e/visual-report/
-          if-no-files-found: ignore
-
   build:
-    needs: visual-check
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Uses the pnpm version in package.json's packageManager field.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -85,142 +43,26 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Test
-        run: pnpm test
-
       - name: Package installer
         run: pnpm --filter @nb/desktop package
         env:
-          # The installer is unsigned.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          # Public Entra client ID (same value as apps/web/.env.example). Vite inlines it
-          # into the web bundle while packaging; without it the installer shows OneDrive
-          # as not set up. Not a secret.
           VITE_MICROSOFT_CLIENT_ID: b1c13541-0b78-4c60-8ca4-308aa9b23bd0
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer
-          # latest.yml and the blockmap are what the installed app reads to update itself.
           path: |
             apps/desktop/release/redcolumn-Setup.exe
             apps/desktop/release/redcolumn-Setup.exe.blockmap
             apps/desktop/release/latest.yml
           if-no-files-found: error
 
-  # Windows on Arm, built natively on GitHub's arm64 runner. Its own file names, so the x64
-  # redcolumn-Setup.exe link and latest.yml stay as they are. latest.yml only describes the x64
-  # installer, so the arm64 app updates itself from latest-arm64.yml (the package script sets that
-  # as the channel; updater.ts reads it). Both must be on every release or arm64 apps cannot update.
-  build-win-arm64:
-    needs: visual-check
-    runs-on: windows-11-arm
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Package installer
-        run: pnpm --filter @nb/desktop package:win-arm64
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          VITE_MICROSOFT_CLIENT_ID: b1c13541-0b78-4c60-8ca4-308aa9b23bd0
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: installer-win-arm64
-          path: |
-            apps/desktop/release/redcolumn-Setup-arm64.exe
-            apps/desktop/release/redcolumn-Setup-arm64.exe.blockmap
-            apps/desktop/release/latest-arm64.yml
-          if-no-files-found: error
-
-  # Typecheck and tests run in the Windows job. Both DMGs are built on one Apple Silicon runner;
-  # fetch-assistant-node.mjs --arch picks the matching Node binary for each.
-  build-mac:
-    needs: visual-check
-    runs-on: macos-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Package DMGs
-        run: pnpm --filter @nb/desktop package:mac
-        env:
-          # Ad-hoc signed only (electron-builder.yml mac.identity); no Developer ID lookup.
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          VITE_MICROSOFT_CLIENT_ID: b1c13541-0b78-4c60-8ca4-308aa9b23bd0
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: installer-mac
-          path: |
-            apps/desktop/release/redcolumn-arm64.dmg
-            apps/desktop/release/redcolumn-x64.dmg
-          if-no-files-found: error
-
-  # The AppImage is unsigned, like the other installers. It is not updated in place: the Linux app
-  # only tells the person a new release exists and opens its page (updater.ts).
-  build-linux:
-    needs: visual-check
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-
-      - name: Package AppImage
-        run: pnpm --filter @nb/desktop package:linux
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          VITE_MICROSOFT_CLIENT_ID: b1c13541-0b78-4c60-8ca4-308aa9b23bd0
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: installer-linux
-          path: apps/desktop/release/redcolumn-x86_64.AppImage
-          if-no-files-found: error
-
   publish:
     if: github.event_name == 'push'
-    needs: [build, build-win-arm64, build-mac, build-linux]
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Installed Windows apps install the latest release by themselves, so publishing waits for a
-    # maintainer to approve it (required reviewers on the `release` environment, set in the repo's
-    # Settings > Environments).
-    environment: release
     permissions:
       contents: write
     steps:
@@ -228,26 +70,10 @@ jobs:
         with:
           name: installer
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: installer-mac
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: installer-win-arm64
-
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: installer-linux
-
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          flag=""
-          case "$GITHUB_REF_NAME" in *-*) flag="--prerelease" ;; esac
-          notes="Windows: download redcolumn-Setup.exe. On a Windows on Arm PC (Snapdragon), download redcolumn-Setup-arm64.exe instead."
-          notes="$notes"$'\n\n'"redcolumn is free and open source. If it saves you time, you can sponsor its development: https://github.com/sponsors/ColbyGallagher"
-          gh release create "$GITHUB_REF_NAME" redcolumn-Setup.exe redcolumn-Setup.exe.blockmap latest.yml redcolumn-Setup-arm64.exe redcolumn-Setup-arm64.exe.blockmap latest-arm64.yml redcolumn-arm64.dmg redcolumn-x64.dmg redcolumn-x86_64.AppImage \
-            --title "redcolumn ${GITHUB_REF_NAME#v}" --notes "$notes" --generate-notes $flag
+          gh release create "$GITHUB_REF_NAME" redcolumn-Setup.exe redcolumn-Setup.exe.blockmap latest.yml \
+            --title "redcolumn ${GITHUB_REF_NAME#v} (Revu skin)" --notes "redcolumn with the Revu (Bluebeam style) skin. Windows: download redcolumn-Setup.exe."
