@@ -419,6 +419,13 @@
   margin-bottom: 6px;
 }
 
+/* The Tool Library's search box: filters the sets to the tools whose name, subject, label or comment match. */
+.toolchest-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
 .toolset {
   margin-bottom: 6px;
   border: 1px solid var(--border);

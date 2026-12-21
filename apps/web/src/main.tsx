@@ -21,6 +21,7 @@ import { App } from './App';
 import './theme/themes.css';
 import './styles.css';
 import './features.css';
+import './theme/revu.css';
 import './offline.css';
 
 // Another site framing the app could trick clicks (GitHub Pages cannot send frame-ancestors).

@@ -1870,7 +1870,7 @@ msgstr "Auf Länge skalieren…"
 msgid "Script applied: {count, plural, one {# markup} other {# markups}} changed. Undo takes it back."
 msgstr "Skript angewendet: {count, plural, one {# Markierung} other {# Markierungen}} geändert. Rückgängig nimmt es zurück."
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/LibraryDialog.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/SearchPanel.tsx apps/web/src/model3d/Issues.tsx
+#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/LibraryDialog.tsx apps/web/src/components/MenuBar.tsx apps/web/src/components/SearchPanel.tsx apps/web/src/components/ToolChest.tsx apps/web/src/model3d/Issues.tsx
 msgid "Search"
 msgstr "Suchen"
 
@@ -2322,9 +2322,9 @@ msgstr "Zeitstempel und Sperrprüfungen"
 msgid "Time stamps and revocation checks need the desktop app"
 msgstr "Zeitstempel und Sperrprüfungen erfordern die Desktop-App"
 
-#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/MenuBar.tsx apps/web/src/components/PreferencesDialog.tsx apps/web/src/components/ProfilesDialog.tsx
-msgid "Tool Library"
-msgstr "Werkzeugbibliothek"
+#: apps/web/src/App.tsx apps/web/src/commands/appCommands.ts apps/web/src/components/MenuBar.tsx apps/web/src/components/ProfilesDialog.tsx
+msgid "Tool Chest"
+msgstr ""
 
 #: apps/web/src/App.tsx
 msgid "Unflag"
@@ -12348,6 +12348,10 @@ msgid "Continuous Side by Side"
 msgstr "Fortlaufend nebeneinander"
 
 #: apps/web/src/components/PreferencesDialog.tsx
+msgid "Controls that do not fit on the toolbar fold into a More button instead of wrapping onto a second row, so selecting a markup never moves the page down. The ribbon's tabs also narrow before their names are cut."
+msgstr ""
+
+#: apps/web/src/components/PreferencesDialog.tsx
 msgid "Copy Highlighted Text into Markup Comment"
 msgstr "Hervorgehobenen Text in den Markierungskommentar kopieren"
 
@@ -12642,6 +12646,10 @@ msgstr "Schnappschüsse als Vektor behalten"
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "Keep the Tool Active after Placing"
 msgstr "Werkzeug nach dem Platzieren aktiv lassen"
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "Keep the Toolbar on One Row"
+msgstr ""
 
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "LZW"
@@ -13354,6 +13362,10 @@ msgstr "Dieser Browser"
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "This is not a RedColumn preferences file."
 msgstr "Dies ist keine RedColumn-Einstellungsdatei."
+
+#: apps/web/src/components/PreferencesDialog.tsx
+msgid "Tool Library"
+msgstr "Werkzeugbibliothek"
 
 #: apps/web/src/components/PreferencesDialog.tsx
 msgid "Touching a circle or arc from the point being drawn from"
@@ -20520,6 +20532,10 @@ msgstr "In Werkzeugsatz speichern"
 #: apps/web/src/components/ToolChest.tsx
 msgid "Scale Tools to Page Scale"
 msgstr "Werkzeuge auf Seitenmaßstab skalieren"
+
+#: apps/web/src/components/ToolChest.tsx
+msgid "Search tools"
+msgstr ""
 
 #: apps/web/src/components/ToolChest.tsx
 msgid "Show \"{name}\""

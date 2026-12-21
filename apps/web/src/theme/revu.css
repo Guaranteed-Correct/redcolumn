@@ -1,0 +1,157 @@
+/*
+ * Revu layout touches for the 'revu' theme: the shapes and densities of Bluebeam Revu's dark
+ * interface (menu bar, Tool Chest, panel titles, rail, Markups list) on top of the colour tokens in
+ * themes.css. Only this theme is affected; every rule is scoped to :root[data-theme='revu'].
+ */
+
+/* Menu bar: near-black strip with plain white menu names, as in Revu. */
+:root[data-theme='revu'] .menubar {
+  background: #000;
+  border-bottom-color: #000;
+}
+:root[data-theme='revu'] .menubar .menu-title {
+  color: #fff;
+  font-size: 14px;
+}
+
+/* Panel titles: Revu's bold, normal-case heading ("Tool Chest", "Markups List"). */
+:root[data-theme='revu'] .panel h2 {
+  padding: 9px 12px;
+  color: var(--text-strong);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  border-bottom-color: var(--bg);
+}
+
+/* Panel rail: icon column on a darker strip with a blue marker on the open panel. */
+:root[data-theme='revu'] .rail {
+  background: #232323;
+}
+:root[data-theme='revu'] .rail button.active {
+  background: #1f4f86;
+  border-inline-start-color: #69a8f0;
+}
+
+/* Tool Chest: flat set headers with a chevron, the name and a gear, and light grey trays of tools. */
+:root[data-theme='revu'] .toolchest {
+  padding: 0 !important;
+}
+:root[data-theme='revu'] .toolchest-bar {
+  padding: 6px 8px;
+  margin: 0;
+  background: var(--panel);
+}
+:root[data-theme='revu'] .toolset {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #1f1f1f;
+}
+:root[data-theme='revu'] .toolset-head {
+  min-height: 40px;
+  background: var(--panel);
+  border-bottom: 0;
+}
+:root[data-theme='revu'] .toolset-toggle {
+  height: 40px;
+  padding: 0 10px;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-theme='revu'] .toolset-toggle .caret {
+  color: var(--text);
+  font-size: 12px;
+}
+:root[data-theme='revu'] .toolset-toggle .count {
+  display: none;
+}
+:root[data-theme='revu'] .toolset-menu {
+  width: 36px;
+  height: 40px;
+  border-inline-start: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+:root[data-theme='revu'] .toolset-menu:hover {
+  background: var(--surface-hover);
+}
+:root[data-theme='revu'] .toolset-items {
+  padding: 6px;
+  background: #d6d6d6;
+}
+:root[data-theme='revu'] .toolset-items.icons {
+  grid-template-columns: repeat(auto-fill, 44px);
+  gap: 4px;
+}
+:root[data-theme='revu'] .toolset-items.icons .tool-item {
+  padding: 2px;
+  border-radius: 0;
+  color: #1b1b1b;
+}
+:root[data-theme='revu'] .toolset-items.icons .tool-caption {
+  display: none;
+}
+:root[data-theme='revu'] .toolset-items .tool-preview {
+  background: transparent;
+}
+:root[data-theme='revu'] .toolset-items .tool-item:hover:not(:disabled) {
+  border-color: #2f7fd8;
+  background: #c4d9f2;
+}
+:root[data-theme='revu'] .toolset-items .tool-item.active {
+  border-color: #2f7fd8;
+  background: #a9c8ee;
+}
+:root[data-theme='revu'] .toolset-items.detail .tool-item,
+:root[data-theme='revu'] .toolset-items.detail .tool-head,
+:root[data-theme='revu'] .toolset-empty {
+  color: #1b1b1b;
+}
+:root[data-theme='revu'] .toolset-items.standard {
+  background: var(--surface-raised);
+}
+
+/* Tool Chest search: a wide box under the title with a blue outline, as in Revu. */
+:root[data-theme='revu'] .toolchest-search {
+  display: block;
+  width: calc(100% - 16px);
+  height: 30px;
+  margin: 8px 8px 2px;
+  padding: 0 8px;
+  border: 1px solid #3d7fd1;
+  border-radius: 2px;
+  background: #1f1f1f;
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* Fields: Revu's search boxes have a blue outline. */
+:root[data-theme='revu'] input[type='search']:focus,
+:root[data-theme='revu'] input[type='text']:focus {
+  outline: 1px solid #2f7fd8;
+}
+
+/* Bottom dock: Revu's "Markups List" heading style rather than small capitals tabs. */
+:root[data-theme='revu'] .bottom-dock .tabs button {
+  padding: 9px 14px;
+  font: 700 15px/1 system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-theme='revu'] .bottom-dock .tabs button.active {
+  color: var(--text-strong);
+  border-bottom-color: transparent;
+}
+
+/* Status bar: plain text switches; the ones that are on are lit in Revu's blue. */
+:root[data-theme='revu'] .status-toggle.on {
+  color: #fff;
+  background: rgba(47, 127, 216, 0.45);
+}
+:root[data-theme='revu'] .status-toggle.on:hover:not(:disabled) {
+  background: rgba(47, 127, 216, 0.6);
+}
+

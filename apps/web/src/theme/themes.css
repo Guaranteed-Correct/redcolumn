@@ -7,7 +7,8 @@
 /* Tokens every theme shares, and the dark themes' status colours (text on a dark surface). */
 :root,
 :root[data-theme='navy'],
-:root[data-theme='graphite'] {
+:root[data-theme='graphite'],
+:root[data-theme='revu'] {
   color-scheme: dark;
   --text-strong: #fff;
   --text-soft: #c1cad7;
@@ -82,6 +83,36 @@
   --prefs-rail: #17171a;
   --prefs-card: #222226;
   --prefs-line: rgba(160, 160, 170, 0.16);
+}
+
+/* Revu: the look of Bluebeam Revu's dark interface. Near-black menu bar, charcoal panels, light
+   grey tool trays, blue selection, and a light pasteboard around the page. */
+:root[data-theme='revu'] {
+  --bg: #1b1b1b;
+  --panel: #2b2b2b;
+  --border: #3e3e3e;
+  --border-2: #474747;
+  --border-input: #8d8d8d;
+  --field-bg: #1f1f1f;
+  --field-border: #3d7fd1;
+  --field-caret: #ffffff;
+  --text: #f0f0f0;
+  --muted: #a8a8a8;
+  --text-soft: #d0d0d0;
+  --accent: #2f7fd8;
+  --accent-hi: #69a8f0;
+  --ribbon: #2b2b2b;
+  --surface-sunken: #232323;
+  --surface-raised: #303030;
+  --surface-2: #353535;
+  --surface-hover: #3a3a3a;
+  --surface-active: #1f4f86;
+  --viewer-desk: #e4e7eb;
+  --scroll-thumb: #5a5a5a;
+  --scroll-thumb-hover: #777777;
+  --prefs-rail: #222222;
+  --prefs-card: #2e2e2e;
+  --prefs-line: rgba(200, 200, 200, 0.14);
 }
 
 /* Light: white panels on a pale blue-grey, the same teal and crimson. */

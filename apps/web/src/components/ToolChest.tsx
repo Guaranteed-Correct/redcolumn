@@ -7,6 +7,7 @@ import { toolLabel, type Tool } from '../markup/MarkupTools';
 import { importRevuFiles, isRevuLibraryFile, REVU_LIBRARY_ACCEPT } from '../toolchest/revuLibraries';
 import { revuToolSetFile, toolSetFile } from '../toolchest/toolSets';
 import { toolComment, toolMarkupLabel } from '../toolchest/toolColumns';
+import { toolMatches } from '../toolchest/toolSearch';
 import { RECENT_TOOLS_ID, renameToolItem, updateWorkspace, useWorkspace, type ToolChestItem, type ToolSet } from '../workspace/profiles';
 import { ContextMenu, type ContextMenuState, type MenuEntry } from './ContextMenu';
 import { useSettings } from '../settings/settings';
@@ -206,6 +207,8 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
   const [dragItem, setDragItem] = useState<{ setId: string; itemId: string } | null>(null);
   const [fileDrag, setFileDrag] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const searching = query.trim().length > 0;
   const fileRef = useRef<HTMLInputElement>(null);
   const importFiles = (files: File[]) => void importRevuFiles(files).then(setMessage);
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -359,6 +362,14 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
         importFiles(files);
       }}
     >
+      <input
+        className="toolchest-search"
+        type="search"
+        placeholder={msg('Search')}
+        aria-label={msg('Search tools')}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
       <div className="toolchest-bar">
         <button className="btn small" onClick={() => setNaming({ setId: 'new' })} title={msg('Create a new tool set')}>
           {msg('+ New Tool Set')}
@@ -422,6 +433,10 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
       {ws.toolChests.map((set, index) => {
         if (set.hidden) return null;
         const isRecent = set.id === RECENT_TOOLS_ID;
+        // While searching, only sets with a matching tool show, opened, with just those tools.
+        const items = searching ? set.items.filter((item) => toolMatches(item, query)) : set.items;
+        if (searching && !items.length) return null;
+        const open = searching || !set.collapsed;
         return (
           <section
             key={set.id}
@@ -442,26 +457,29 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
               ) : (
                 <>
                   <button className="toolset-toggle" aria-expanded={!set.collapsed} onClick={() => editSet(set.id, (s) => ({ ...s, collapsed: !s.collapsed }))}>
-                    <span className="caret">{set.collapsed ? '▸' : '▾'}</span>
+                    <span className="caret">{open ? '▾' : '▸'}</span>
                     <span className="toolset-name">{set.name}</span>
                     <span className="count">{set.items.length}</span>
                   </button>
                   <button className="toolset-menu" title={msg('Tool set options')} onClick={(e) => setMenuFor(e, set, index)}>
-                    ▾
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+                    </svg>
                   </button>
                 </>
               )}
             </div>
-            {!set.collapsed && (
+            {open && (
               <div className={`toolset-items ${set.view === 'detail' ? 'detail' : 'icons'}`}>
-                {set.view === 'detail' && set.items.length > 0 && (
+                {set.view === 'detail' && items.length > 0 && (
                   <div className="tool-head" aria-hidden="true">
                     <span>{msg('Subject')}</span>
                     <span>{msg('Comment')}</span>
                     <span>{msg('Label')}</span>
                   </div>
                 )}
-                {set.items.map((item) => {
+                {items.map((item) => {
                   const active = presetId === item.id;
                   return naming?.itemId === item.id ? (
                     <div key={item.id} className="tool-item editing">
@@ -510,7 +528,7 @@ export function ToolChestPanel({ tool, presetId, enabled, onUse, onRenameItem, o
                     </button>
                   );
                 })}
-                {!set.items.length && (
+                {!items.length && (
                   <p className="toolset-empty">
                     {isRecent ? msg('Tools you draw with appear here.') : msg('Right-click a markup → Add to Tool Library, or drag a tool here.')}
                   </p>
