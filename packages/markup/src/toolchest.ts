@@ -296,12 +296,16 @@ export async function parseBtx(xml: string, defaults: Defaults, fallbackTitle = 
   const budget = new InflateBudget(maxBytes);
   const title = (await decodedText(tag(xml, 'Title'), budget)) || fallbackTitle;
   const items: ToolChestItem[] = [];
+  // Each tool's <Index>, its place in the set as Revu shows it, beside the tool read.
+  const places: (number | null)[] = [];
   const re = /<ToolChestItem\b[^>]*>([\s\S]*?)<\/ToolChestItem>/gi;
   for (let m = re.exec(xml); m; m = re.exec(xml)) {
     // The tool's own tags come before (or around) its <Child> items, which have tags of the same names.
     const children = [...m[1]!.matchAll(/<Child\b[^>]*>([\s\S]*?)<\/Child>/gi)].map((c) => c[1]!);
     const body = m[1]!.replace(/<Child\b[^>]*>[\s\S]*?<\/Child>/gi, '');
     const revuType = tag(body, 'Type') ?? '';
+    const place = tag(body, 'Index');
+    places.push(place !== null && /^\s*-?\d+\s*$/.test(place) ? Number(place) : null);
     const raw = tag(body, 'Raw');
     const dict = await rawDict(raw, budget);
     const unread = !!raw && !Object.keys(dict).length;
@@ -395,7 +399,36 @@ export async function parseBtx(xml: string, defaults: Defaults, fallbackTitle = 
     });
   }
   if (!items.length) throw new Error('This tool set has no tools in it.');
-  return { id: newId('s'), title, items, importedAt: Date.now() };
+  return { id: newId('s'), title, items: inRevuOrder(items, places), importedAt: Date.now() };
+}
+
+/**
+ * Tools in the order Revu shows them: by each tool's <Index> when every tool has one, keeping
+ * the file's order between equal ones; else in the file's order.
+ */
+export function inRevuOrder<T>(items: readonly T[], places: readonly (number | null)[]): T[] {
+  if (places.length !== items.length || places.some((p) => p === null)) return [...items];
+  return items.map((item, i) => ({ item, place: places[i]!, i })).sort((a, b) => a.place - b.place || a.i - b.i).map((x) => x.item);
+}
+
+/** Bytes a tool set's title may unpack to: a name, not a document. */
+const MAX_TITLE_BYTES = 64 * 1024;
+
+/**
+ * A tool set's title, its name in Revu's Tool Chest (stored compressed like a <Raw>), without
+ * reading its tools: for listing sets before importing them. `fallback` when it has none.
+ */
+export async function readBtxTitle(xml: string, fallback: string): Promise<string> {
+  if (!/<BluebeamRevuToolSet/i.test(xml) && !/<ToolChestItem/i.test(xml)) throw new Error('This is not a .btx tool set file.');
+  // The set's own <Title> comes before its tools.
+  const at = xml.search(/<ToolChestItem\b/i);
+  const head = at > 0 ? xml.slice(0, at) : xml;
+  try {
+    return (await decodedText(tag(head, 'Title'), new InflateBudget(MAX_TITLE_BYTES))).trim() || fallback;
+  } catch (err) {
+    if (err instanceof InflateLimitError) return fallback;
+    throw err;
+  }
 }
 
 /** Revu's generated ids: 16 capital letters. */

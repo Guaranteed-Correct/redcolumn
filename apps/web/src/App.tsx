@@ -150,6 +150,8 @@ import { CompareResultsPanel, type CompareResults, type CompareStop } from './co
 import { JobsBar } from './components/JobsBar';
 import { ToolPreviewCard } from './components/ToolPreviewCard';
 import { railLabelsKey, readRailLabels } from './workspace/railLabels';
+import { planRevuToolSets, REVU_TOOL_SETS_OFFERED_KEY, shouldOfferRevuToolSets } from './migrate/revuToolSets';
+import { findRevuToolSets, scanRevuFolders, type FoundRevuToolSet } from './migrate/revuToolSetSources';
 import { HEAVY, isAbort, runJob, startJob, useJobRunning, useJobWaiting, type JobContext } from './jobs/jobs';
 import { VisualSearchPanel, type VisualSearchAction, type VisualSearchHit } from './components/VisualSearchPanel';
 import { isToolGroupLocked, lockToolGroup } from './components/toolbarDockStore';
@@ -327,6 +329,7 @@ const TakeoffReview = lazyComponent(() => import('./components/TakeoffReview').t
 const ProfilesDialog = lazyComponent(() => import('./components/ProfilesDialog').then((m) => m.ProfilesDialog));
 const PrintDialog = lazyComponent(() => import('./components/PrintDialog').then((m) => m.PrintDialog));
 const RevuMigrationDialog = lazyComponent(() => import('./components/RevuMigrationDialog').then((m) => m.RevuMigrationDialog));
+const RevuToolSetsDialog = lazyComponent(() => import('./components/RevuToolSetsDialog').then((m) => m.RevuToolSetsDialog));
 const FieldEditor = lazyComponent(() => import('./components/FieldEditor').then((m) => m.FieldEditor));
 
 interface Controllers {
@@ -1591,6 +1594,43 @@ export function App() {
   const [lineStylesOpen, setLineStylesOpen] = useState(false);
   const [countSymbolsOpen, setCountSymbolsOpen] = useState(false);
   const [revuMigrationOpen, setRevuMigrationOpen] = useState(false);
+  // Import Revu Tool Sets: closed, opened from the menu, or opened at first launch with the sets found.
+  const [revuToolSets, setRevuToolSets] = useState<false | { initial?: FoundRevuToolSet[] }>(false);
+  // First launch of the desktop app: when Revu's settings folders hold tool sets the profile does not
+  // have, offer them in one step. Looked for once; File › Import Revu Tool Sets… looks again.
+  useEffect(() => {
+    const scanner = desktop()?.revuSettings;
+    const get = (key: string) => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    };
+    if (!scanner || !shouldOfferRevuToolSets(true, get)) return;
+    let live = true;
+    const offered = () => {
+      try {
+        localStorage.setItem(REVU_TOOL_SETS_OFFERED_KEY, '1');
+      } catch {
+        /* storage off limits: offered again next launch */
+      }
+    };
+    void scanRevuFolders(scanner)
+      .then(findRevuToolSets)
+      .then(({ found }) => {
+        if (!live) return;
+        offered();
+        const titles = profiles.active().state.toolChests.map((t) => t.name);
+        if (planRevuToolSets(found, titles).some((p) => p.status === 'new')) setRevuToolSets({ initial: found });
+      })
+      .catch(() => {
+        /* Revu's folders unreadable: nothing to offer; the menu item still looks */
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
   useEffect(() => {
     // The Line style pickers open the manager from wherever they sit.
     const open = () => setLineStylesOpen(true);
@@ -9896,6 +9936,7 @@ export function App() {
     },
     manageProfiles: () => setProfilesOpen(true),
     migrateRevu: () => setRevuMigrationOpen(true),
+    importRevuToolSets: () => setRevuToolSets({}),
     shortcuts: () => setShortcutsOpen(true),
     about: () =>
       alert(
@@ -13312,6 +13353,13 @@ export function App() {
             }
           }}
           onClose={() => setCountSymbolsOpen(false)}
+        />
+      )}
+      {revuToolSets && (
+        <RevuToolSetsDialog
+          initial={revuToolSets.initial}
+          onClose={() => setRevuToolSets(false)}
+          onHelp={() => window.open(`${import.meta.env.BASE_URL}help/index.html#revu-migration`, '_blank', 'noopener')}
         />
       )}
       {revuMigrationOpen && (

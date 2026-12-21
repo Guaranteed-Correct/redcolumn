@@ -322,6 +322,7 @@ export function MenuBar({ commands, author, onAuthorChange, recents, profiles, a
             </Submenu>
             <Cmd id="file.shortcuts" />
             <Cmd id="file.migrateRevu" />
+            <Cmd id="file.importRevuToolSets" />
             <Sep />
             <Cmd id="file.newPdf" />
             <Cmd id="file.newFromTemplate" />

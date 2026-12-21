@@ -14,6 +14,15 @@ Everything goes into the profile you are using, except Revu profiles (`.bpx`): e
 
 Importing a tool set or profile twice adds it twice. Stamps, hatch sets, bookmark templates and categories with the same name are replaced.
 
+## Import only your tool sets
+
+The first time the desktop app starts, it looks for Revu's settings folders on this computer. If they hold tool sets (`.btx`) that are not in your Tool Library yet, it lists them and offers to import them all in one step. To look again later, choose {{File > Import Revu Tool Sets…}} (in a browser, click **Choose Folder…** and pick the `Revu` folder or one version's folder).
+
+- Each set is listed by its name in Revu's Tool Chest, with the Revu version it is in, newest version first.
+- A set that is in more than one Revu version is imported once, from the newest. Sets already in your Tool Library (by name) are skipped, so running it again only adds new ones.
+- Imported sets keep their Revu names and their tools stay in the same order as in Revu.
+- Click **Not Now** to skip; the menu item is always there.
+
 ## Where Revu keeps its settings
 
 Revu 21 keeps them in `%APPDATA%\Bluebeam Software\Revu\21` (older versions: `20`, `2019`…). Paste that into the File Explorer address bar to open it. To move from another computer, copy that folder across and choose the copy with **Choose Folder…**.

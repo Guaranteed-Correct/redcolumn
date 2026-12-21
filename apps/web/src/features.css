@@ -9623,6 +9623,44 @@ tr.hidden-markup td {
   color: var(--danger-text);
 }
 
+.revu-toolsets .revu-toolset-list {
+  overflow: auto;
+  min-height: 0;
+  max-height: 50vh;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.revu-toolsets .revu-toolset-list li {
+  display: grid;
+  grid-template-columns: 1fr auto 10em;
+  gap: 12px;
+}
+
+.revu-toolsets .revu-toolset-list .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.revu-toolsets .revu-toolset-list .version,
+.revu-toolsets .revu-toolset-list .status {
+  color: var(--muted);
+}
+
+.revu-toolsets .revu-toolset-list li.new .status {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Skipped sets stay listed, faded. */
+.revu-toolsets .revu-toolset-list li.imported,
+.revu-toolsets .revu-toolset-list li.older {
+  opacity: 0.6;
+}
+
 .adjust-image .adjust-row {
   display: grid;
   grid-template-columns: 11em 1fr 3em;

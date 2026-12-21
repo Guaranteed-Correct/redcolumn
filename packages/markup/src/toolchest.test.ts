@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { test } from 'node:test';
-import { parseBtx as parse, parsePdfObject } from './toolchest.ts';
+import { inRevuOrder, parseBtx as parse, parsePdfObject, readBtxTitle } from './toolchest.ts';
 import type { MarkupStyle, MarkupType } from './model.ts';
 import { customHatchId } from './hatches.ts';
 import type { Dropped } from './diagnostics.ts';
@@ -360,4 +360,44 @@ test('a measurement resource that points back at itself is resolved once, not ex
   const set = await parseBtx(xml);
   assert.ok(Date.now() - started < 3000, 'reading it takes moments');
   assert.equal(set.items[0]!.template?.length, 2);
+});
+
+// Tool order and titles, as the first-run import of Revu's tool sets lists and keeps them.
+
+const placed = (name: string, index: number) =>
+  `<ToolChestItem Version="1"><Name>${name}</Name><Type>Bluebeam.PDF.Annotations.AnnotationSquare</Type><Raw>${hexZ(`<</Subtype/Square/C[1 0 0]/Subj(${name})>>`)}</Raw><Mode>Properties</Mode><Index>${index}</Index><X>0</X><Y>0</Y></ToolChestItem>`;
+
+test('tools come in the order of their <Index>, as Revu shows them, whatever the file order', async () => {
+  const xml = `<BluebeamRevuToolSet Version="1"><Title>${hexZ('Order')}</Title>${placed('Third', 2)}${placed('First', 0)}${placed('Second', 1)}</BluebeamRevuToolSet>`;
+  const set = await parseBtx(xml);
+  assert.deepEqual(set.items.map((i) => i.name), ['First', 'Second', 'Third']);
+});
+
+test('tools keep the file order when <Index> ties, or when some tool has none', async () => {
+  const tied = await parseBtx(`<BluebeamRevuToolSet><Title>T</Title>${placed('B', 0)}${placed('A', 0)}${placed('C', 0)}</BluebeamRevuToolSet>`);
+  assert.deepEqual(tied.items.map((i) => i.name), ['B', 'A', 'C']);
+  const missing = `<BluebeamRevuToolSet><Title>T</Title>${placed('B', 5)}${item('A', 'Bluebeam.PDF.Annotations.AnnotationSquare', '<</Subtype/Square>>').replace('<Index>0</Index>', '')}</BluebeamRevuToolSet>`;
+  assert.deepEqual((await parseBtx(missing)).items.map((i) => i.name), ['B', 'A']);
+});
+
+test('inRevuOrder sorts stably by place and leaves a list with an unknown place as it is', () => {
+  assert.deepEqual(inRevuOrder(['c', 'a', 'b', 'a2'], [3, 1, 2, 1]), ['a', 'a2', 'b', 'c']);
+  assert.deepEqual(inRevuOrder(['c', 'a'], [3, null]), ['c', 'a']);
+  assert.deepEqual(inRevuOrder(['c', 'a'], [1]), ['c', 'a']);
+});
+
+test('a tool set title is read on its own: compressed as Revu writes it, or plain', async () => {
+  // Revu stores the title as hex of zlib-compressed text (starting 789c), as it does each <Raw>.
+  const packed = deflateSync(Buffer.from('Takeoff – Cladding', 'utf8')).toString('hex');
+  assert.ok(packed.startsWith('789c'));
+  assert.equal(await readBtxTitle(`<BluebeamRevuToolSet Version="1"><Title>${packed}</Title>${placed('A', 0)}</BluebeamRevuToolSet>`, 'TAGS'), 'Takeoff – Cladding');
+  assert.equal(await readBtxTitle(`<BluebeamRevuToolSet><Title>Plain &amp; Simple</Title></BluebeamRevuToolSet>`, 'x'), 'Plain & Simple');
+  // No title: the file's name.
+  assert.equal(await readBtxTitle(`<BluebeamRevuToolSet Version="1">${placed('A', 0)}</BluebeamRevuToolSet>`, 'TAGS'), 'TAGS');
+  // A <Title> inside a tool is not the set's.
+  assert.equal(await readBtxTitle(`<BluebeamRevuToolSet>${placed('A', 0).replace('<Mode>', '<Title>Tool</Title><Mode>')}</BluebeamRevuToolSet>`, 'TAGS'), 'TAGS');
+  // The same title parseBtx gives the set.
+  const xml = `<BluebeamRevuToolSet Version="1"><Title>${packed}</Title>${placed('A', 0)}</BluebeamRevuToolSet>`;
+  assert.equal((await parseBtx(xml)).title, await readBtxTitle(xml, 'TAGS'));
+  await assert.rejects(readBtxTitle('<html></html>', 'x'), /not a \.btx/);
 });
